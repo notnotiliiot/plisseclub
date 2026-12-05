@@ -1,0 +1,23 @@
+# Azure Repos: koppel deze pipeline als build validation aan main.
+trigger: none
+pool:
+  vmImage: ubuntu-latest
+steps:
+  - task: UseNode@1
+    inputs:
+      version: '24.x'
+  - script: npm ci
+    displayName: Installeer vastgelegde versies
+  - script: npm run typecheck
+    displayName: Controleer TypeScript
+  - script: |
+      mkdir -p TestResults
+      node --test --test-reporter=junit --test-reporter-destination=TestResults/tests.xml
+    displayName: Voer gedragstests uit
+  - task: PublishTestResults@2
+    condition: succeededOrFailed()
+    inputs:
+      testResultsFormat: JUnit
+      testResultsFiles: TestResults/tests.xml
+      failTaskOnFailedTests: true
+      failTaskOnMissingResultsFile: true
