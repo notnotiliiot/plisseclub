@@ -14,7 +14,7 @@ Snel foto's toevoegen, door de kast filteren en in onafhankelijke rijen door top
 | BR-02 | Bewaren en plannen zijn afzonderlijke acties. Dezelfde outfit kan op meerdere dagen staan. |
 | BR-03 | Eén dag kan meerdere outfits bevatten. |
 | BR-04 | Verwijderen uit een outfit of rek behoudt het kledingstuk in de kast. |
-| BR-05 | Een eigen kledingstuk dat in meerdere reisoutfits zit, komt één keer op de paklijst. Bij losse benodigdheden kan de gebruiker een hoeveelheid opgeven. |
+| BR-05 | Een eigen kledingstuk dat in meerdere reisoutfits zit, komt één keer op de paklijst. Elke paklijstregel heeft per reis één vinkje voor de volledige hoeveelheid. Bij losse benodigdheden kan de gebruiker een hoeveelheid opgeven. |
 | BR-06 | Een wishlistitem wordt eigen kleding zodra de gebruiker de aankoop bevestigt. |
 | BR-07 | De eigenaar deelt per outfit of rekje. Alleen de eigenaar mag de inhoud aanpassen en de toegang intrekken. |
 | BR-08 | Bij het opslaan van een gewijzigde bewaarde outfit vraagt een popup of de gebruiker de bestaande outfit wil bijwerken of als nieuwe outfit wil opslaan. |
@@ -31,7 +31,7 @@ Eva vervangt de sneakers door laarzen in haar bewaarde outfit Vrijdag.
 
 ## Open productvragen
 
-Wat ziet een ontvanger van een eerder gedeelde outfit? Hoe wordt de paklijst bijgewerkt als de gebruiker al begon af te vinken? Behandel de popupkeuze en deze gevolgen als aparte beslissingen. Voor de gewone kalender is vastgelegd in BR-09 en voor reisplanning in BR-11 dat bestaande geplande verwijzingen bij het bekijken de laatste opgeslagen samenstelling tonen.
+Wat ziet een ontvanger van een eerder gedeelde outfit? Hoe wordt de paklijst bijgewerkt als de gebruiker al begon af te vinken? Wat gebeurt er als een aangevinkt kledingstuk uit alle reisoutfits verdwijnt? Behandel de popupkeuze en deze gevolgen als aparte beslissingen. Voor de gewone kalender is vastgelegd in BR-09 en voor reisplanning in BR-11 dat bestaande geplande verwijzingen bij het bekijken de laatste opgeslagen samenstelling tonen.
 
 ## Implementatiestatus bij de start
 

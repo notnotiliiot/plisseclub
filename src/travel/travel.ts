@@ -10,9 +10,18 @@ type LoosePackingItem = {
   quantity: number;
 };
 
+type PackingLine = {
+  id: string;
+  garmentId?: string;
+  description?: string;
+  quantity: number;
+  checked: boolean;
+};
+
 type PackingList = {
   garmentIds: string[];
   looseItems: LoosePackingItem[];
+  lines: PackingLine[];
 };
 
 type Trip = {
@@ -25,12 +34,12 @@ type Trip = {
 };
 
 export function createTravelCollection(outfits: OutfitSource) {
-  const trips = new Map<string, { id: string; name: string; startDate: string; endDate: string; plannedOutfitIds: Map<string, string[]>; loosePackingItems: LoosePackingItem[] }>();
+  const trips = new Map<string, { id: string; name: string; startDate: string; endDate: string; plannedOutfitIds: Map<string, string[]>; loosePackingItems: LoosePackingItem[]; checkedPackingLineIds: Set<string> }>();
   let nextId = 1;
 
   return {
     createTrip(name: string, startDate: string, endDate: string): Trip {
-      const trip = { id: `trip-${nextId++}`, name, startDate, endDate, plannedOutfitIds: new Map<string, string[]>(), loosePackingItems: [] };
+      const trip = { id: `trip-${nextId++}`, name, startDate, endDate, plannedOutfitIds: new Map<string, string[]>(), loosePackingItems: [], checkedPackingLineIds: new Set<string>() };
       trips.set(trip.id, trip);
       return readTrip(trip);
     },
@@ -50,15 +59,34 @@ export function createTravelCollection(outfits: OutfitSource) {
       const trip = getStoredTrip(tripId);
       trip.loosePackingItems.push({ description, quantity });
     },
+    setPackingLineChecked(tripId: string, lineId: string, checked: boolean): void {
+      const trip = getStoredTrip(tripId);
+      if (checked) {
+        trip.checkedPackingLineIds.add(lineId);
+      } else {
+        trip.checkedPackingLineIds.delete(lineId);
+      }
+    },
     getPackingList(tripId: string): PackingList {
       const trip = getStoredTrip(tripId);
       const travelOutfits = [...trip.plannedOutfitIds.values()]
         .flat()
         .map((outfitId) => outfits.getOutfitById(outfitId).garmentIds);
-      return {
-        garmentIds: garmentsToPack(travelOutfits),
-        looseItems: trip.loosePackingItems.map((item) => ({ ...item })),
-      };
+      const garmentIds = garmentsToPack(travelOutfits);
+      const lines = [
+        ...garmentIds.map((garmentId) => ({
+          id: `garment:${garmentId}`,
+          garmentId,
+          quantity: 1,
+          checked: trip.checkedPackingLineIds.has(`garment:${garmentId}`),
+        })),
+        ...trip.loosePackingItems.map((item, index) => ({
+          id: `loose:${index}`,
+          ...item,
+          checked: trip.checkedPackingLineIds.has(`loose:${index}`),
+        })),
+      ];
+      return { garmentIds, looseItems: trip.loosePackingItems.map((item) => ({ ...item })), lines };
     },
   };
 

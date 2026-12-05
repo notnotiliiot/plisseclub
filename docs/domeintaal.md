@@ -15,7 +15,7 @@ Dit is een bespreekbaar modelvoorstel op basis van `docs/product.md`. Engelse co
 | Reis | `Trip` | Een afgebakende reis waarvoor de gebruiker daglooks en benodigdheden samenstelt. | `Weekend Antwerpen`, van vrijdag tot zondag. |
 | Reisoutfit | `TripOutfit` | De outfitkeuze voor een specifieke reisdag binnen een reis. Zij gebruikt kledingstukken en kan dezelfde kledingstukken bevatten als andere reisoutfits. | De vrijdaglook van `Weekend Antwerpen` gebruikt mijn witte T-shirt. |
 | Paklijst | `PackingList` | Een lijst waarin de applicatie benodigde kledingstukken uit reisoutfits afleidt en samenvoegt, plus losse benodigdheden die de gebruiker toevoegt. De gebruiker vinkt de regels zelf af. BR-05 bevestigt dat een kledingstuk in meerdere reisoutfits één keer voorkomt. | Een T-shirt in drie reisoutfits wordt één voorgestelde regel; ik vink die regel af zodra het T-shirt in de valies zit. |
-| Paklijstregel | `PackingListLine` | Een door de applicatie afgeleide of door de gebruiker toegevoegde afvinkbare regel voor een kledingstuk of losse benodigdheid, eventueel met hoeveelheid. De applicatie bepaalt de benodigde regel; de gebruiker bepaalt de ingepakte status. | `Wit T-shirt — 1 — niet ingepakt` wordt door de reis afgeleid; `Sokken — hoeveelheid 3` voeg ik zelf toe en vink ik af. |
+| Paklijstregel | `PackingListLine` | Een door de applicatie afgeleide of door de gebruiker toegevoegde afvinkbare regel voor een kledingstuk of losse benodigdheid. De regel heeft per reis één vinkje voor de volledige hoeveelheid; de hoeveelheid blijft behouden bij aanvinken en uitvinken. | `Wit T-shirt — 1 — niet ingepakt` wordt door de reis afgeleid; `Sokken — hoeveelheid 3 — ingepakt` voeg ik zelf toe en vink ik als één volledige regel af. |
 
 **BR-04-verwijdervoorbeeld:** als ik het witte T-shirt uit `Vrijdag` of van het favorietenrekje verwijder, verdwijnt het alleen uit die outfit of dat rekje. Het kledingstuk blijft in mijn kast beschikbaar.
 
@@ -57,7 +57,7 @@ Een naïeve implementatie zou de lokale wijziging direct overschrijven voordat d
 - **Applicatie:** voert de gekozen update of creatie uit en bewaakt dat nieuw bewaren een nieuwe outfitidentiteit oplevert.
 - **Outfitmodel:** bewaakt de identiteit en samenstelling van een `SavedOutfit`.
 - **Planningmodel:** bewaakt dagtoepassingen en de koppeling met een bewaarde outfit; de gevolgen van latere outfitupdates zijn nog niet bevestigd.
-- **Paklijstberekening:** kan als afgeleide berekening worden gemodelleerd: verzamel de gebruikte kledingstukidentiteiten uit alle `TripOutfit`-objecten en maak per identiteit één voorgestelde `PackingListLine`. De applicatie leidt dus benodigde regels af; de gebruiker voegt losse benodigdheden of hoeveelheden toe en vinkt de regels af.
+- **Paklijstberekening:** kan als afgeleide berekening worden gemodelleerd: verzamel de gebruikte kledingstukidentiteiten uit alle `TripOutfit`-objecten en maak per identiteit één voorgestelde `PackingListLine`. De applicatie leidt dus benodigde regels af; de gebruiker voegt losse benodigdheden of hoeveelheden toe en vinkt per reis de volledige regel af. De vinkstatus hoort bij de paklijst van die reis, niet bij het kledingstuk zelf.
 - **Eigenaarschap en delen:** volgens BR-07 deelt de eigenaar per outfit of favorietenrekje. Alleen de eigenaar mag de inhoud van het gedeelde object aanpassen en de toegang tot dat object intrekken. BR-07 bepaalt niet wie een paklijst of reis mag aanpassen, en bepaalt ook niet hoe een ontvanger versies van een eerder gedeelde outfit ziet.
 
 ## Open beslissingen
@@ -66,5 +66,6 @@ Een naïeve implementatie zou de lokale wijziging direct overschrijven voordat d
 2. Hoe wordt een paklijst bijgewerkt nadat de gebruiker al regels heeft afgevinkt en een onderliggende reisoutfit verandert?
 3. Hoe geeft de gebruiker aan dat een extra reservestuk nodig is naast het kledingstuk dat al uit de reisoutfits is afgeleid, bijvoorbeeld een tweede identiek wit T-shirt?
 4. Blijft een lokale outfitbewerking zichtbaar wanneer de gebruiker de BR-08-popup sluit zonder te schrijven? Het voorstel in dit document is dat sluiten geen schrijfactie uitvoert; de zichtbaarheid van de lokale bewerking blijft nog te kiezen.
+5. Wat gebeurt er als een aangevinkt kledingstuk uit alle reisoutfits verdwijnt?
 
 Deze termen en beslissingen moeten door de producteigenaar worden beoordeeld voordat ze als commitbare domeintaal gelden.
