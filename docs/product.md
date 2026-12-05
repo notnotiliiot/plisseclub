@@ -19,6 +19,7 @@ Snel foto's toevoegen, door de kast filteren en in onafhankelijke rijen door top
 | BR-07 | De eigenaar deelt per outfit of rekje. Alleen de eigenaar mag de inhoud aanpassen en de toegang intrekken. |
 | BR-08 | Bij het opslaan van een gewijzigde bewaarde outfit vraagt een popup of de gebruiker de bestaande outfit wil bijwerken of als nieuwe outfit wil opslaan. |
 | BR-09 | Een geplande outfit verwijst via de ID naar de bewaarde outfit. Bij het bekijken van een dag toont de kalender de laatste opgeslagen samenstelling. |
+| BR-10 | De combinatie van kalenderdatum en `SavedOutfit`-ID is uniek. Opnieuw plannen maakt geen tweede planning; verplaatsen controleert de bronplanning en maakt geen duplicaat op de doeldatum. |
 
 ## Voorbeelden bij BR-08
 

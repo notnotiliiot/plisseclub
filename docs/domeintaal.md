@@ -37,7 +37,7 @@ Dit is een bespreekbaar modelvoorstel op basis van `docs/product.md`. Engelse co
 
 **Actie:** ik plan `Vrijdag` op twee verschillende dagen.
 
-**Observeerbare uitkomst:** er bestaat één bewaarde outfit met één identiteit en twee afzonderlijke `PlannedOutfit`-toepassingen, één per dag. Elke planning verwijst via de `SavedOutfit`-ID naar `Vrijdag`; bij het bekijken van een dag toont de kalender de laatste opgeslagen samenstelling. Dit volgt BR-02 en BR-09; BR-03 staat bovendien toe dat één dag meerdere outfits bevat. Er ontstaan dus niet twee kopieën van `Vrijdag` en ook niet automatisch twee nieuwe bewaarde outfits.
+**Observeerbare uitkomst:** er bestaat één bewaarde outfit met één identiteit en twee afzonderlijke `PlannedOutfit`-toepassingen, één per dag. Elke planning verwijst via de `SavedOutfit`-ID naar `Vrijdag`; bij het bekijken van een dag toont de kalender de laatste opgeslagen samenstelling. De combinatie van datum en outfit-ID is uniek: opnieuw plannen op dezelfde datum maakt geen tweede planning. Dit volgt BR-02, BR-09 en BR-10; BR-03 staat bovendien toe dat één dag meerdere verschillende outfits bevat.
 
 ### 3. Sneakers vervangen door laarzen
 
