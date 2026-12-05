@@ -88,8 +88,9 @@ test('a trip without outfits can have its own loose packing item', () => {
   assert.deepEqual(travel.getPackingList(otherTrip.id), {
     garmentIds: [],
     looseItems: [{ description: 'oplader', quantity: 1 }],
+    lines: [{ id: 'loose:0', description: 'oplader', quantity: 1, checked: false }],
   });
-  assert.deepEqual(travel.getPackingList(antwerp.id), { garmentIds: [], looseItems: [] });
+  assert.deepEqual(travel.getPackingList(antwerp.id), { garmentIds: [], looseItems: [], lines: [] });
 });
 
 test('creates a trip and reads its planned outfit with the saved composition', () => {
@@ -127,4 +128,98 @@ test('trip planning keeps the original outfit when the changed version is saved 
   assert.equal(day[0].id, friday.id);
   assert.deepEqual(day[0].garmentIds, [top.id, sneakers.id]);
   assert.notEqual(newOutfit.id, friday.id);
+});
+
+// New behavior tests
+test('packing list correctly reflects changes when an outfit is modified', () => {
+  const { outfits, travel, top, sneakers, boots } = createTravelScenario();
+  const weekend = travel.createTrip('Weekend Parijs', '2026-12-14', '2026-12-16');
+  const initialOutfit = outfits.saveOutfit('Vrijdag', [top.id, sneakers.id]);
+  travel.planOutfit(weekend.id, '2026-12-14', initialOutfit.id);
+
+  const change = outfits.prepareChange(initialOutfit.id, [top.id, boots.id]);
+  outfits.updateOutfit(change);
+
+  assert.deepEqual(travel.getPackingList(weekend.id).garmentIds.sort(), [top.id, boots.id].sort());
+});
+
+test('removing a garment from an outfit updates the packing list accordingly', () => {
+  const { outfits, travel, top, sneakers, boots } = createTravelScenario();
+  const weekend = travel.createTrip('Weekend Rome', '2026-12-18', '2026-12-20');
+  const outfit = outfits.saveOutfit('Vrijdag', [top.id, sneakers.id, boots.id]);
+  travel.planOutfit(weekend.id, '2026-12-18', outfit.id);
+
+  const change = outfits.prepareChange(outfit.id, [top.id, sneakers.id]);
+  outfits.updateOutfit(change);
+
+  assert.deepEqual(travel.getPackingList(weekend.id).garmentIds.sort(), [top.id, sneakers.id].sort());
+  assert.strictEqual(travel.getPackingList(weekend.id).garmentIds.includes(boots.id), false);
+});
+
+test('packing list maintains correct garment quantities when outfits are changed', () => {
+  const { outfits, travel, top, sneakers, boots } = createTravelScenario();
+  const weekend = travel.createTrip('Weekend Berlijn', '2026-12-21', '2026-12-23');
+  const fridayOutfit = outfits.saveOutfit('Vrijdag', [top.id, sneakers.id]);
+  const saturdayOutfit = outfits.saveOutfit('Zaterdag', [top.id, boots.id]);
+  travel.planOutfit(weekend.id, '2026-12-21', fridayOutfit.id);
+  travel.planOutfit(weekend.id, '2026-12-22', saturdayOutfit.id);
+
+  const packingListAfterPlanning = travel.getPackingList(weekend.id);
+  assert.deepEqual(packingListAfterPlanning.garmentIds.sort(), [top.id, sneakers.id, boots.id].sort());
+
+  const rereadPackingList = travel.getPackingList(weekend.id);
+  assert.deepEqual(rereadPackingList.garmentIds.sort(), [top.id, sneakers.id, boots.id].sort());
+});
+
+test('a loose packing line can be checked and unchecked without changing its quantity', () => {
+  const { travel } = createTravelScenario();
+  const antwerp = travel.createTrip('Weekend Antwerpen', '2026-12-11', '2026-12-13');
+  travel.addPackingItem(antwerp.id, 'paar sokken', 3);
+
+  const line = travel.getPackingList(antwerp.id).lines.find((candidate) => candidate.description === 'paar sokken');
+  assert.deepEqual(line, { id: 'loose:0', description: 'paar sokken', quantity: 3, checked: false });
+
+  travel.setPackingLineChecked(antwerp.id, line.id, true);
+  assert.deepEqual(travel.getPackingList(antwerp.id).lines.find((candidate) => candidate.id === line.id), {
+    id: 'loose:0', description: 'paar sokken', quantity: 3, checked: true,
+  });
+
+  travel.setPackingLineChecked(antwerp.id, line.id, false);
+  assert.deepEqual(travel.getPackingList(antwerp.id).lines.find((candidate) => candidate.id === line.id), {
+    id: 'loose:0', description: 'paar sokken', quantity: 3, checked: false,
+  });
+});
+
+test('one garment line stays checked when the garment is planned on two days', () => {
+  const wardrobe = createWardrobe();
+  const outfits = createOutfitCollection();
+  const travel = createTravelCollection(outfits);
+  const jeans = wardrobe.addGarment({ name: 'Jeans', color: 'blue', category: 'Bottom' });
+  const friday = outfits.saveOutfit('Vrijdag', [jeans.id]);
+  const saturday = outfits.saveOutfit('Zaterdag', [jeans.id]);
+  const antwerp = travel.createTrip('Weekend Antwerpen', '2026-12-11', '2026-12-12');
+  travel.planOutfit(antwerp.id, '2026-12-11', friday.id);
+  travel.planOutfit(antwerp.id, '2026-12-12', saturday.id);
+
+  const line = travel.getPackingList(antwerp.id).lines.find((candidate) => candidate.garmentId === jeans.id);
+  assert.deepEqual(line, { id: `garment:${jeans.id}`, garmentId: jeans.id, quantity: 1, checked: false });
+  travel.setPackingLineChecked(antwerp.id, line.id, true);
+  assert.equal(travel.getPackingList(antwerp.id).lines.filter((candidate) => candidate.garmentId === jeans.id).length, 1);
+  assert.equal(travel.getPackingList(antwerp.id).lines.find((candidate) => candidate.id === line.id).checked, true);
+});
+
+test('a garment checkmark belongs to one trip only', () => {
+  const wardrobe = createWardrobe();
+  const outfits = createOutfitCollection();
+  const travel = createTravelCollection(outfits);
+  const jeans = wardrobe.addGarment({ name: 'Jeans', color: 'blue', category: 'Bottom' });
+  const outfit = outfits.saveOutfit('Reisoutfit', [jeans.id]);
+  const antwerp = travel.createTrip('Weekend Antwerpen', '2026-12-11', '2026-12-11');
+  const gent = travel.createTrip('Weekend Gent', '2026-12-12', '2026-12-12');
+  travel.planOutfit(antwerp.id, '2026-12-11', outfit.id);
+  travel.planOutfit(gent.id, '2026-12-12', outfit.id);
+
+  travel.setPackingLineChecked(antwerp.id, `garment:${jeans.id}`, true);
+  assert.equal(travel.getPackingList(antwerp.id).lines[0].checked, true);
+  assert.equal(travel.getPackingList(gent.id).lines[0].checked, false);
 });
