@@ -5,6 +5,16 @@ type OutfitSource = {
   getOutfitById(id: string): SavedOutfit;
 };
 
+type LoosePackingItem = {
+  description: string;
+  quantity: number;
+};
+
+type PackingList = {
+  garmentIds: string[];
+  looseItems: LoosePackingItem[];
+};
+
 type Trip = {
   id: string;
   name: string;
@@ -15,12 +25,12 @@ type Trip = {
 };
 
 export function createTravelCollection(outfits: OutfitSource) {
-  const trips = new Map<string, { id: string; name: string; startDate: string; endDate: string; plannedOutfitIds: Map<string, string[]> }>();
+  const trips = new Map<string, { id: string; name: string; startDate: string; endDate: string; plannedOutfitIds: Map<string, string[]>; loosePackingItems: LoosePackingItem[] }>();
   let nextId = 1;
 
   return {
     createTrip(name: string, startDate: string, endDate: string): Trip {
-      const trip = { id: `trip-${nextId++}`, name, startDate, endDate, plannedOutfitIds: new Map<string, string[]>() };
+      const trip = { id: `trip-${nextId++}`, name, startDate, endDate, plannedOutfitIds: new Map<string, string[]>(), loosePackingItems: [] };
       trips.set(trip.id, trip);
       return readTrip(trip);
     },
@@ -36,12 +46,19 @@ export function createTravelCollection(outfits: OutfitSource) {
     getTrip(tripId: string): Trip {
       return readTrip(getStoredTrip(tripId));
     },
-    getPackingList(tripId: string): string[] {
+    addPackingItem(tripId: string, description: string, quantity: number): void {
+      const trip = getStoredTrip(tripId);
+      trip.loosePackingItems.push({ description, quantity });
+    },
+    getPackingList(tripId: string): PackingList {
       const trip = getStoredTrip(tripId);
       const travelOutfits = [...trip.plannedOutfitIds.values()]
         .flat()
         .map((outfitId) => outfits.getOutfitById(outfitId).garmentIds);
-      return garmentsToPack(travelOutfits);
+      return {
+        garmentIds: garmentsToPack(travelOutfits),
+        looseItems: trip.loosePackingItems.map((item) => ({ ...item })),
+      };
     },
   };
 
