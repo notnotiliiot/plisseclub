@@ -37,7 +37,7 @@ Dit is een bespreekbaar modelvoorstel op basis van `docs/product.md`. Engelse co
 
 **Actie:** ik plan `Vrijdag` op twee verschillende dagen.
 
-**Observeerbare uitkomst:** er bestaat één bewaarde outfit met één identiteit en twee afzonderlijke `PlannedOutfit`-toepassingen, één per dag. Dit volgt BR-02; BR-03 staat bovendien toe dat één dag meerdere outfits bevat. Er ontstaan dus niet twee kopieën van `Vrijdag` en ook niet automatisch twee nieuwe bewaarde outfits.
+**Observeerbare uitkomst:** er bestaat één bewaarde outfit met één identiteit en twee afzonderlijke `PlannedOutfit`-toepassingen, één per dag. Elke planning verwijst via de `SavedOutfit`-ID naar `Vrijdag`; bij het bekijken van een dag toont de kalender de laatste opgeslagen samenstelling. Dit volgt BR-02 en BR-09; BR-03 staat bovendien toe dat één dag meerdere outfits bevat. Er ontstaan dus niet twee kopieën van `Vrijdag` en ook niet automatisch twee nieuwe bewaarde outfits.
 
 ### 3. Sneakers vervangen door laarzen
 
@@ -62,11 +62,10 @@ Een naïeve implementatie zou de lokale wijziging direct overschrijven voordat d
 
 ## Open beslissingen
 
-1. Als `Vrijdag` wordt bijgewerkt, volgen bestaande dagplanningen de nieuwe samenstelling, of behouden zij een snapshot van de eerdere samenstelling?
-2. Als `Vrijdag` wordt bijgewerkt, volgen bestaande reisoutfits de wijziging, of behouden zij hun eerdere samenstelling?
-3. Wat ziet een ontvanger van een eerder gedeelde outfit na een update: de actuele outfit of de eerder gedeelde versie? (BR-07 maakt eigenaarschap relevant, maar bepaalt deze versiebetekenis nog niet.)
-4. Hoe wordt een paklijst bijgewerkt nadat de gebruiker al regels heeft afgevinkt en een onderliggende reisoutfit verandert?
-5. Hoe geeft de gebruiker aan dat een extra reservestuk nodig is naast het kledingstuk dat al uit de reisoutfits is afgeleid, bijvoorbeeld een tweede identiek wit T-shirt?
-6. Blijft een lokale outfitbewerking zichtbaar wanneer de gebruiker de BR-08-popup sluit zonder te schrijven? Het voorstel in dit document is dat sluiten geen schrijfactie uitvoert; de zichtbaarheid van de lokale bewerking blijft nog te kiezen.
+1. Als `Vrijdag` wordt bijgewerkt, volgen bestaande reisoutfits de wijziging, of behouden zij hun eerdere samenstelling?
+2. Wat ziet een ontvanger van een eerder gedeelde outfit na een update: de actuele outfit of de eerder gedeelde versie? (BR-07 maakt eigenaarschap relevant, maar bepaalt deze versiebetekenis nog niet.)
+3. Hoe wordt een paklijst bijgewerkt nadat de gebruiker al regels heeft afgevinkt en een onderliggende reisoutfit verandert?
+4. Hoe geeft de gebruiker aan dat een extra reservestuk nodig is naast het kledingstuk dat al uit de reisoutfits is afgeleid, bijvoorbeeld een tweede identiek wit T-shirt?
+5. Blijft een lokale outfitbewerking zichtbaar wanneer de gebruiker de BR-08-popup sluit zonder te schrijven? Het voorstel in dit document is dat sluiten geen schrijfactie uitvoert; de zichtbaarheid van de lokale bewerking blijft nog te kiezen.
 
 Deze termen en beslissingen moeten door de producteigenaar worden beoordeeld voordat ze als commitbare domeintaal gelden.
