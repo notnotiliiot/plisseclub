@@ -20,6 +20,7 @@ Snel foto's toevoegen, door de kast filteren en in onafhankelijke rijen door top
 | BR-08 | Bij het opslaan van een gewijzigde bewaarde outfit vraagt een popup of de gebruiker de bestaande outfit wil bijwerken of als nieuwe outfit wil opslaan. |
 | BR-09 | Een geplande outfit verwijst via de ID naar de bewaarde outfit. Bij het bekijken van een dag toont de kalender de laatste opgeslagen samenstelling. |
 | BR-10 | De combinatie van kalenderdatum en `SavedOutfit`-ID is uniek. Opnieuw plannen maakt geen tweede planning; verplaatsen controleert de bronplanning en maakt geen duplicaat op de doeldatum. |
+| BR-11 | Een reisplanning verwijst via de ID naar de bewaarde outfit. Bij het uitlezen van een reisdag toont de reisplanning de laatste opgeslagen samenstelling. |
 
 ## Voorbeelden bij BR-08
 
@@ -30,7 +31,7 @@ Eva vervangt de sneakers door laarzen in haar bewaarde outfit Vrijdag.
 
 ## Open productvragen
 
-Bij bijwerken van Vrijdag: volgen bestaande reislooks de wijziging of behouden ze hun eerdere samenstelling? Wat ziet een ontvanger van een eerder gedeelde outfit? Hoe wordt de paklijst bijgewerkt als de gebruiker al begon af te vinken? Behandel de popupkeuze en deze gevolgen als aparte beslissingen. Voor de gewone kalender is vastgelegd in BR-09 dat bestaande geplande verwijzingen bij het bekijken de laatste opgeslagen samenstelling tonen.
+Wat ziet een ontvanger van een eerder gedeelde outfit? Hoe wordt de paklijst bijgewerkt als de gebruiker al begon af te vinken? Behandel de popupkeuze en deze gevolgen als aparte beslissingen. Voor de gewone kalender is vastgelegd in BR-09 en voor reisplanning in BR-11 dat bestaande geplande verwijzingen bij het bekijken de laatste opgeslagen samenstelling tonen.
 
 ## Implementatiestatus bij de start
 
