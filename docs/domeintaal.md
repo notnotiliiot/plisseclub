@@ -14,7 +14,7 @@ Dit is een bespreekbaar modelvoorstel op basis van `docs/product.md`. Engelse co
 | Wishlistitem | `WishlistItem` | Een gewenst artikel dat nog geen eigen kledingstuk in de kast is. Na bevestigde aankoop wordt het volgens BR-06 eigen kleding. | Een opgeslagen winkelvariant van een groene jas die ik nog niet bezit. |
 | Reis | `Trip` | Een afgebakende reis waarvoor de gebruiker daglooks en benodigdheden samenstelt. | `Weekend Antwerpen`, van vrijdag tot zondag. |
 | Reisoutfit | `TripOutfit` | De outfitkeuze voor een specifieke reisdag binnen een reis. Zij gebruikt kledingstukken en kan dezelfde kledingstukken bevatten als andere reisoutfits. | De vrijdaglook van `Weekend Antwerpen` gebruikt mijn witte T-shirt. |
-| Paklijst | `PackingList` | Een lijst waarin de applicatie benodigde kledingstukken uit reisoutfits afleidt en samenvoegt, plus losse benodigdheden die de gebruiker toevoegt. De gebruiker vinkt de regels zelf af. BR-05 bevestigt dat een kledingstuk in meerdere reisoutfits één keer voorkomt. | Een T-shirt in drie reisoutfits wordt één voorgestelde regel; ik vink die regel af zodra het T-shirt in de valies zit. |
+| Paklijst | `PackingList` | Een lijst waarin de applicatie benodigde kledingstukken uit reisoutfits afleidt en samenvoegt, plus losse benodigdheden die de gebruiker toevoegt. De gebruiker vinkt de regels zelf af. Een aangevinkt kledingstuk dat niet meer nodig is blijft tijdelijk zichtbaar onder `noLongerNeeded`. | Een T-shirt in drie reisoutfits wordt één voorgestelde regel; na vervangen uit alle outfits staat een eerder ingepakt T-shirt onder ‘Niet meer nodig’ totdat ik het uit de valies haal. |
 | Paklijstregel | `PackingListLine` | Een door de applicatie afgeleide of door de gebruiker toegevoegde afvinkbare regel voor een kledingstuk of losse benodigdheid. De regel heeft per reis één vinkje voor de volledige hoeveelheid; de hoeveelheid blijft behouden bij aanvinken en uitvinken. | `Wit T-shirt — 1 — niet ingepakt` wordt door de reis afgeleid; `Sokken — hoeveelheid 3 — ingepakt` voeg ik zelf toe en vink ik als één volledige regel af. |
 
 **BR-04-verwijdervoorbeeld:** als ik het witte T-shirt uit `Vrijdag` of van het favorietenrekje verwijder, verdwijnt het alleen uit die outfit of dat rekje. Het kledingstuk blijft in mijn kast beschikbaar.
@@ -63,9 +63,8 @@ Een naïeve implementatie zou de lokale wijziging direct overschrijven voordat d
 ## Open beslissingen
 
 1. Wat ziet een ontvanger van een eerder gedeelde outfit na een update: de actuele outfit of de eerder gedeelde versie? (BR-07 maakt eigenaarschap relevant, maar bepaalt deze versiebetekenis nog niet.)
-2. Hoe wordt een paklijst bijgewerkt nadat de gebruiker al regels heeft afgevinkt en een onderliggende reisoutfit verandert?
+2. Hoe wordt een paklijst bijgewerkt nadat de gebruiker al regels heeft afgevinkt en een onderliggende reisoutfit verandert? **Beslist:** een nog gebruikte regel blijft aangevinkt; een niet meer gebruikte aangevinkte kledingregel komt onder ‘Niet meer nodig’ en verdwijnt na bevestiging dat zij uit de valies is gehaald. Een uitgevinkte regel verdwijnt zonder herinnering.
 3. Hoe geeft de gebruiker aan dat een extra reservestuk nodig is naast het kledingstuk dat al uit de reisoutfits is afgeleid, bijvoorbeeld een tweede identiek wit T-shirt?
 4. Blijft een lokale outfitbewerking zichtbaar wanneer de gebruiker de BR-08-popup sluit zonder te schrijven? Het voorstel in dit document is dat sluiten geen schrijfactie uitvoert; de zichtbaarheid van de lokale bewerking blijft nog te kiezen.
-5. Wat gebeurt er als een aangevinkt kledingstuk uit alle reisoutfits verdwijnt?
 
 Deze termen en beslissingen moeten door de producteigenaar worden beoordeeld voordat ze als commitbare domeintaal gelden.
