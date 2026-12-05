@@ -20,6 +20,15 @@ export function createFavoriteRack(wardrobe: WardrobeSource) {
         garmentIds.splice(index, 1);
       }
     },
+    moveGarment(garmentId: string, position: number): void {
+      getWardrobeGarment(garmentId);
+      const currentIndex = garmentIds.indexOf(garmentId);
+      if (currentIndex < 0) {
+        throw new Error(`Garment is not on favorite rack: ${garmentId}`);
+      }
+      garmentIds.splice(currentIndex, 1);
+      garmentIds.splice(position, 0, garmentId);
+    },
     getGarments(): Garment[] {
       return garmentIds.map((garmentId) => ({ ...getWardrobeGarment(garmentId) }));
     },

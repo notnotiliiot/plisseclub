@@ -37,3 +37,33 @@ test('removes a garment from the favorite rack without removing it from wardrobe
   assert.equal(wardrobe.getGarments().some((garment) => garment.id === top.id), true);
   assert.deepEqual(outfits.getOutfit('Vrijdag').garmentIds, [top.id, jeans.id]);
 });
+
+test('moves the last garment to the first position on the favorite rack', () => {
+  const wardrobe = createWardrobe();
+  const rack = createFavoriteRack(wardrobe);
+  const top = wardrobe.addGarment({ name: 'Top', color: 'white', category: 'Top' });
+  const jeans = wardrobe.addGarment({ name: 'Jeans', color: 'blue', category: 'Bottom' });
+  const jacket = wardrobe.addGarment({ name: 'Jacket', color: 'green', category: 'Outerwear' });
+
+  rack.addGarment(top.id);
+  rack.addGarment(jeans.id);
+  rack.addGarment(jacket.id);
+  rack.moveGarment(jacket.id, 0);
+
+  assert.deepEqual(rack.getGarments().map((garment) => garment.id), [jacket.id, top.id, jeans.id]);
+});
+
+test('moves the first garment to the last position on the favorite rack', () => {
+  const wardrobe = createWardrobe();
+  const rack = createFavoriteRack(wardrobe);
+  const top = wardrobe.addGarment({ name: 'Top', color: 'white', category: 'Top' });
+  const jeans = wardrobe.addGarment({ name: 'Jeans', color: 'blue', category: 'Bottom' });
+  const jacket = wardrobe.addGarment({ name: 'Jacket', color: 'green', category: 'Outerwear' });
+
+  rack.addGarment(top.id);
+  rack.addGarment(jeans.id);
+  rack.addGarment(jacket.id);
+  rack.moveGarment(top.id, 2);
+
+  assert.deepEqual(rack.getGarments().map((garment) => garment.id), [jeans.id, jacket.id, top.id]);
+});
