@@ -51,6 +51,16 @@ export function createOutfitCollection() {
     getOutfitCount(): number {
       return outfits.size;
     },
+    getOutfitById(id: string): SavedOutfit {
+      const outfit = [...outfits.values()].find((candidate) => candidate.id === id);
+      if (!outfit) {
+        throw new Error(`Outfit not found: ${id}`);
+      }
+      return {
+        ...outfit,
+        garmentIds: [...outfit.garmentIds],
+      };
+    },
     getOutfit(name: string): SavedOutfit {
       const outfit = outfits.get(name);
       if (!outfit) {
