@@ -1,4 +1,5 @@
 import type { SavedOutfit } from '../outfits/outfits.ts';
+import { garmentsToPack } from './packing-list.ts';
 
 type OutfitSource = {
   getOutfitById(id: string): SavedOutfit;
@@ -34,6 +35,13 @@ export function createTravelCollection(outfits: OutfitSource) {
     },
     getTrip(tripId: string): Trip {
       return readTrip(getStoredTrip(tripId));
+    },
+    getPackingList(tripId: string): string[] {
+      const trip = getStoredTrip(tripId);
+      const travelOutfits = [...trip.plannedOutfitIds.values()]
+        .flat()
+        .map((outfitId) => outfits.getOutfitById(outfitId).garmentIds);
+      return garmentsToPack(travelOutfits);
     },
   };
 
