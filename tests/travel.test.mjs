@@ -89,8 +89,9 @@ test('a trip without outfits can have its own loose packing item', () => {
     garmentIds: [],
     looseItems: [{ description: 'oplader', quantity: 1 }],
     lines: [{ id: 'loose:0', description: 'oplader', quantity: 1, checked: false }],
+    noLongerNeeded: [],
   });
-  assert.deepEqual(travel.getPackingList(antwerp.id), { garmentIds: [], looseItems: [], lines: [] });
+  assert.deepEqual(travel.getPackingList(antwerp.id), { garmentIds: [], looseItems: [], lines: [], noLongerNeeded: [] });
 });
 
 test('creates a trip and reads its planned outfit with the saved composition', () => {
@@ -222,4 +223,61 @@ test('a garment checkmark belongs to one trip only', () => {
   travel.setPackingLineChecked(antwerp.id, `garment:${jeans.id}`, true);
   assert.equal(travel.getPackingList(antwerp.id).lines[0].checked, true);
   assert.equal(travel.getPackingList(gent.id).lines[0].checked, false);
+});
+
+test('a packed sneaker remains needed when only the Saturday outfit replaces it', () => {
+  const { outfits, travel, top, sneakers, boots } = createTravelScenario();
+  const saturday = outfits.saveOutfit('Zaterdag', [top.id, sneakers.id]);
+  const sunday = outfits.saveOutfit('Zondag', [top.id, sneakers.id]);
+  const antwerp = travel.createTrip('Weekend Antwerpen', '2026-12-12', '2026-12-13');
+  travel.planOutfit(antwerp.id, '2026-12-12', saturday.id);
+  travel.planOutfit(antwerp.id, '2026-12-13', sunday.id);
+
+  travel.setPackingLineChecked(antwerp.id, `garment:${sneakers.id}`, true);
+  outfits.updateOutfit(outfits.prepareChange(saturday.id, [top.id, boots.id]));
+
+  assert.deepEqual(travel.getPackingList(antwerp.id).lines.sort((a, b) => a.id.localeCompare(b.id)), [
+    { id: `garment:${top.id}`, garmentId: top.id, quantity: 1, checked: false },
+    { id: `garment:${sneakers.id}`, garmentId: sneakers.id, quantity: 1, checked: true },
+    { id: `garment:${boots.id}`, garmentId: boots.id, quantity: 1, checked: false },
+  ].sort((a, b) => a.id.localeCompare(b.id)));
+});
+
+test('a packed sneaker becomes no longer needed until it is removed from the luggage', () => {
+  const { outfits, travel, top, sneakers, boots } = createTravelScenario();
+  const saturday = outfits.saveOutfit('Zaterdag', [top.id, sneakers.id]);
+  const sunday = outfits.saveOutfit('Zondag', [top.id, sneakers.id]);
+  const antwerp = travel.createTrip('Weekend Antwerpen', '2026-12-12', '2026-12-13');
+  travel.planOutfit(antwerp.id, '2026-12-12', saturday.id);
+  travel.planOutfit(antwerp.id, '2026-12-13', sunday.id);
+
+  travel.setPackingLineChecked(antwerp.id, `garment:${sneakers.id}`, true);
+  outfits.updateOutfit(outfits.prepareChange(saturday.id, [top.id, boots.id]));
+  outfits.updateOutfit(outfits.prepareChange(sunday.id, [top.id, boots.id]));
+
+  assert.deepEqual(travel.getPackingList(antwerp.id).lines, [
+    { id: `garment:${top.id}`, garmentId: top.id, quantity: 1, checked: false },
+    { id: `garment:${boots.id}`, garmentId: boots.id, quantity: 1, checked: false },
+  ]);
+  assert.deepEqual(travel.getPackingList(antwerp.id).noLongerNeeded, [
+    { id: `garment:${sneakers.id}`, garmentId: sneakers.id, quantity: 1, checked: true },
+  ]);
+  assert.equal(travel.getPackingList(antwerp.id).noLongerNeeded.length, 1);
+
+  travel.confirmGarmentRemovedFromLuggage(antwerp.id, sneakers.id);
+  assert.deepEqual(travel.getPackingList(antwerp.id).noLongerNeeded, []);
+});
+
+test('an unchecked garment removed from the last outfit disappears without a reminder', () => {
+  const { outfits, travel, top, sneakers } = createTravelScenario();
+  const sunday = outfits.saveOutfit('Zondag', [top.id, sneakers.id]);
+  const antwerp = travel.createTrip('Weekend Antwerpen', '2026-12-13', '2026-12-13');
+  travel.planOutfit(antwerp.id, '2026-12-13', sunday.id);
+
+  outfits.updateOutfit(outfits.prepareChange(sunday.id, [top.id]));
+
+  assert.deepEqual(travel.getPackingList(antwerp.id).lines, [
+    { id: `garment:${top.id}`, garmentId: top.id, quantity: 1, checked: false },
+  ]);
+  assert.deepEqual(travel.getPackingList(antwerp.id).noLongerNeeded, []);
 });

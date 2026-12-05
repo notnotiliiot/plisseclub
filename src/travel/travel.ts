@@ -22,6 +22,7 @@ type PackingList = {
   garmentIds: string[];
   looseItems: LoosePackingItem[];
   lines: PackingLine[];
+  noLongerNeeded: PackingLine[];
 };
 
 type Trip = {
@@ -34,12 +35,12 @@ type Trip = {
 };
 
 export function createTravelCollection(outfits: OutfitSource) {
-  const trips = new Map<string, { id: string; name: string; startDate: string; endDate: string; plannedOutfitIds: Map<string, string[]>; loosePackingItems: LoosePackingItem[]; checkedPackingLineIds: Set<string> }>();
+  const trips = new Map<string, { id: string; name: string; startDate: string; endDate: string; plannedOutfitIds: Map<string, string[]>; loosePackingItems: LoosePackingItem[]; checkedPackingLineIds: Set<string>; removedGarmentIds: Set<string> }>();
   let nextId = 1;
 
   return {
     createTrip(name: string, startDate: string, endDate: string): Trip {
-      const trip = { id: `trip-${nextId++}`, name, startDate, endDate, plannedOutfitIds: new Map<string, string[]>(), loosePackingItems: [], checkedPackingLineIds: new Set<string>() };
+      const trip = { id: `trip-${nextId++}`, name, startDate, endDate, plannedOutfitIds: new Map<string, string[]>(), loosePackingItems: [], checkedPackingLineIds: new Set<string>(), removedGarmentIds: new Set<string>() };
       trips.set(trip.id, trip);
       return readTrip(trip);
     },
@@ -67,6 +68,11 @@ export function createTravelCollection(outfits: OutfitSource) {
         trip.checkedPackingLineIds.delete(lineId);
       }
     },
+    confirmGarmentRemovedFromLuggage(tripId: string, garmentId: string): void {
+      const trip = getStoredTrip(tripId);
+      trip.checkedPackingLineIds.delete(`garment:${garmentId}`);
+      trip.removedGarmentIds.add(garmentId);
+    },
     getPackingList(tripId: string): PackingList {
       const trip = getStoredTrip(tripId);
       const travelOutfits = [...trip.plannedOutfitIds.values()]
@@ -86,7 +92,17 @@ export function createTravelCollection(outfits: OutfitSource) {
           checked: trip.checkedPackingLineIds.has(`loose:${index}`),
         })),
       ];
-      return { garmentIds, looseItems: trip.loosePackingItems.map((item) => ({ ...item })), lines };
+      const noLongerNeeded = [...trip.checkedPackingLineIds]
+        .filter((lineId) => lineId.startsWith('garment:'))
+        .map((lineId) => lineId.slice('garment:'.length))
+        .filter((garmentId) => !garmentIds.includes(garmentId) && !trip.removedGarmentIds.has(garmentId))
+        .map((garmentId) => ({
+          id: `garment:${garmentId}`,
+          garmentId,
+          quantity: 1,
+          checked: true,
+        }));
+      return { garmentIds, looseItems: trip.loosePackingItems.map((item) => ({ ...item })), lines, noLongerNeeded };
     },
   };
 
