@@ -34,12 +34,12 @@ test('packing list is scoped to one trip and deduplicates garments across travel
   travel.planOutfit(antwerp.id, '2026-12-12', saturday.id);
   travel.planOutfit(otherTrip.id, '2026-12-11', otherTripLook.id);
 
-  assert.deepEqual(travel.getPackingList(antwerp.id).sort(), [
+  assert.deepEqual(travel.getPackingList(antwerp.id).garmentIds.sort(), [
     whiteTShirt.id,
     pinkTop.id,
     jeans.id,
   ].sort());
-  assert.deepEqual(travel.getPackingList(otherTrip.id), [jacket.id]);
+  assert.deepEqual(travel.getPackingList(otherTrip.id).garmentIds, [jacket.id]);
 });
 
 test('packing list follows current outfit compositions for one trip', () => {
@@ -52,11 +52,44 @@ test('packing list follows current outfit compositions for one trip', () => {
 
   const firstChange = outfits.prepareChange(firstLook.id, [top.id, boots.id]);
   outfits.updateOutfit(firstChange);
-  assert.deepEqual(travel.getPackingList(weekend.id).sort(), [top.id, sneakers.id, boots.id].sort());
+  assert.deepEqual(travel.getPackingList(weekend.id).garmentIds.sort(), [top.id, sneakers.id, boots.id].sort());
 
   const secondChange = outfits.prepareChange(secondLook.id, [top.id, boots.id]);
   outfits.updateOutfit(secondChange);
-  assert.deepEqual(travel.getPackingList(weekend.id).sort(), [top.id, boots.id].sort());
+  assert.deepEqual(travel.getPackingList(weekend.id).garmentIds.sort(), [top.id, boots.id].sort());
+});
+
+test('packing list combines unique garments with loose items for one trip', () => {
+  const wardrobe = createWardrobe();
+  const outfits = createOutfitCollection();
+  const travel = createTravelCollection(outfits);
+  const whiteTShirt = wardrobe.addGarment({ name: 'T-shirt', color: 'white', category: 'Top' });
+  const pinkTop = wardrobe.addGarment({ name: 'Top', color: 'pink', category: 'Top' });
+  const jeans = wardrobe.addGarment({ name: 'Jeans', color: 'blue', category: 'Bottom' });
+  const friday = outfits.saveOutfit('Vrijdag', [whiteTShirt.id, jeans.id]);
+  const saturday = outfits.saveOutfit('Zaterdag', [pinkTop.id, jeans.id]);
+  const antwerp = travel.createTrip('Weekend Antwerpen', '2026-12-11', '2026-12-13');
+
+  travel.planOutfit(antwerp.id, '2026-12-11', friday.id);
+  travel.planOutfit(antwerp.id, '2026-12-12', saturday.id);
+  travel.addPackingItem(antwerp.id, 'paar sokken', 3);
+
+  const packingList = travel.getPackingList(antwerp.id);
+  assert.deepEqual(packingList.garmentIds.sort(), [whiteTShirt.id, pinkTop.id, jeans.id].sort());
+  assert.deepEqual(packingList.looseItems, [{ description: 'paar sokken', quantity: 3 }]);
+});
+
+test('a trip without outfits can have its own loose packing item', () => {
+  const { travel } = createTravelScenario();
+  const antwerp = travel.createTrip('Weekend Antwerpen', '2026-12-11', '2026-12-13');
+  const otherTrip = travel.createTrip('Weekend Gent', '2026-12-11', '2026-12-12');
+  travel.addPackingItem(otherTrip.id, 'oplader', 1);
+
+  assert.deepEqual(travel.getPackingList(otherTrip.id), {
+    garmentIds: [],
+    looseItems: [{ description: 'oplader', quantity: 1 }],
+  });
+  assert.deepEqual(travel.getPackingList(antwerp.id), { garmentIds: [], looseItems: [] });
 });
 
 test('creates a trip and reads its planned outfit with the saved composition', () => {
