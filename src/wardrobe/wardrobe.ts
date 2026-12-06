@@ -1,7 +1,8 @@
 export type GarmentInput = {
   name: string;
-  color: string;
+  color?: string;
   category: string;
+  imageRef?: string;
 };
 
 export type Garment = GarmentInput & {

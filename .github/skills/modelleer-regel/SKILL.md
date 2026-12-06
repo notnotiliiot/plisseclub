@@ -1,6 +1,7 @@
 ---
 name: modelleer-regel
-description: Vertaal een scopevraag of Azure Boards-story naar een bespreekbaar DDD-voorstel met voorbeelden, verantwoordelijkheden en open beslissingen.
+description: Vertaal een scopevraag of Azure Boards-story naar een bespreekbaar 
+-voorstel met voorbeelden, verantwoordelijkheden en open beslissingen.
 ---
 
 Lees de aangehaalde BR in docs/product.md en noteer de actor, het object en de actie in de woorden van de gebruiker. Schrijf één normaal scenario en één scenario waarin een naïeve implementatie fout zou gaan. Geef per scenario de begintoestand, actie en observeerbare uitkomst.
