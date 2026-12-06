@@ -58,6 +58,24 @@ test('confirming the same wishlist purchase twice does not add a second garment'
   assert.equal(wardrobe.getGarments().length, 1);
 });
 
+test('keeps the wishlist item and wardrobe unchanged when category is missing', () => {
+  const { wardrobe, wishlist } = createWishlistScenario();
+  const saved = wishlist.addItem(greenJacketProduct, 'local-photo:green-jacket.png');
+
+  assert.throws(
+    () => wishlist.confirmPurchase(saved.id, wardrobe, {}),
+    /Geef een categorie op/,
+  );
+  assert.deepEqual(wardrobe.getGarments(), []);
+  assert.deepEqual(wishlist.getItems(), [saved]);
+  assert.deepEqual(wishlist.getItem(saved.id), {
+    id: saved.id,
+    productUrl: greenJacketProduct.productUrl,
+    name: greenJacketProduct.name,
+    imageRef: 'local-photo:green-jacket.png',
+  });
+});
+
 test('saves a wishlist item with my own photo instead of the webshop photo', () => {
   const { wishlist } = createWishlistScenario();
   const ownPhotoRef = 'uploaded-photo:wardrobe-green-jacket-1';
