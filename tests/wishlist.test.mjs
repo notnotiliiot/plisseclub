@@ -30,6 +30,34 @@ test('saves a wishlist item with the accepted webshop photo', () => {
   assert.equal(wardrobe.getGarments().length, 0);
 });
 
+test('confirms a wishlist purchase as one wardrobe garment with its chosen photo', () => {
+  const { wardrobe, wishlist } = createWishlistScenario();
+  const saved = wishlist.addItem(greenJacketProduct, 'local-photo:green-jacket.png');
+
+  assert.deepEqual(wardrobe.getGarments(), []);
+
+  const garment = wishlist.confirmPurchase(saved.id, wardrobe, { category: 'Jas' });
+  assert.deepEqual(wardrobe.getGarments(), [garment]);
+  assert.deepEqual(garment, {
+    id: 'garment-1',
+    name: 'Groene jas',
+    category: 'Jas',
+    imageRef: 'local-photo:green-jacket.png',
+  });
+  assert.deepEqual(wishlist.getItems(), []);
+});
+
+test('confirming the same wishlist purchase twice does not add a second garment', () => {
+  const { wardrobe, wishlist } = createWishlistScenario();
+  const saved = wishlist.addItem(greenJacketProduct, 'local-photo:green-jacket.png');
+
+  const first = wishlist.confirmPurchase(saved.id, wardrobe, { category: 'Jas' });
+  const second = wishlist.confirmPurchase(saved.id, wardrobe, { category: 'Jas' });
+
+  assert.deepEqual(second, first);
+  assert.equal(wardrobe.getGarments().length, 1);
+});
+
 test('saves a wishlist item with my own photo instead of the webshop photo', () => {
   const { wishlist } = createWishlistScenario();
   const ownPhotoRef = 'uploaded-photo:wardrobe-green-jacket-1';
