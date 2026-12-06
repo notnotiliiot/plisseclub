@@ -33,5 +33,8 @@ export function createWishlist() {
       }
       return { ...item };
     },
+    getItems(): WishlistItem[] {
+      return [...items.values()].map((item) => ({ ...item }));
+    },
   };
 }
