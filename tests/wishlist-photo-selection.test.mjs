@@ -19,7 +19,7 @@ test('chosen photo is previewable while the wishlist stays empty', async () => {
   const selection = createWishlistPhotoSelection();
   const photo = await getFixturePhoto();
 
-  const preview = selection.choose(hmProduct.productUrl, photo);
+  const preview = await selection.choose(hmProduct.productUrl, photo);
 
   assert.deepEqual(preview, {
     productUrl: hmProduct.productUrl,
@@ -33,7 +33,7 @@ test('confirming the chosen photo uses the existing wishlist action', async () =
   const wishlist = createWishlist();
   const selection = createWishlistPhotoSelection();
   const photo = await getFixturePhoto();
-  selection.choose(hmProduct.productUrl, photo);
+  await selection.choose(hmProduct.productUrl, photo);
 
   const saved = selection.confirm(wishlist, hmProduct);
   const reread = wishlist.getItem(saved.id);
@@ -49,9 +49,9 @@ test('reads back distinct original bytes for two photos with the same file name'
   const firstProduct = { productUrl: 'https://shop.example/first', name: 'Eerste jas' };
   const secondProduct = { productUrl: 'https://shop.example/second', name: 'Tweede jas' };
 
-  selection.choose(firstProduct.productUrl, { fileName: 'image.jpg', bytes: new Uint8Array([1, 2, 3]) });
+  await selection.choose(firstProduct.productUrl, { fileName: 'image.jpg', bytes: new Uint8Array([1, 2, 3]) });
   const first = selection.confirm(wishlist, firstProduct);
-  selection.choose(secondProduct.productUrl, { fileName: 'image.jpg', bytes: new Uint8Array([9, 8, 7]) });
+  await selection.choose(secondProduct.productUrl, { fileName: 'image.jpg', bytes: new Uint8Array([9, 8, 7]) });
   const second = selection.confirm(wishlist, secondProduct);
 
   assert.notEqual(first.imageRef, second.imageRef);
@@ -62,7 +62,7 @@ test('reads back distinct original bytes for two photos with the same file name'
 test('cancelling the chosen photo leaves the wishlist empty and clears the temporary selection', async () => {
   const wishlist = createWishlist();
   const selection = createWishlistPhotoSelection();
-  selection.choose(hmProduct.productUrl, await getFixturePhoto());
+  await selection.choose(hmProduct.productUrl, await getFixturePhoto());
 
   selection.cancel();
 
