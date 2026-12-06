@@ -1,7 +1,7 @@
 import type { Garment } from '../wardrobe/wardrobe.ts';
 import type { SavedOutfit } from './outfits.ts';
 
-type FittingRoomSlot = 'Top' | 'Onderstuk' | 'Shoes';
+type FittingRoomSlot = 'Top' | 'Onderstuk' | 'Shoes' | 'Jurk';
 type WardrobeSource = { getGarments(): readonly Garment[] };
 type OutfitCollection = { saveOutfit(name: string, garmentIds: readonly string[]): SavedOutfit };
 
@@ -15,16 +15,26 @@ export function createFittingRoom(wardrobe: WardrobeSource, outfits: OutfitColle
       if (garment.category !== slot) {
         throw new Error(`Garment ${garmentId} does not belong to slot ${slot}`);
       }
+      if (slot === 'Jurk') {
+        selected.delete('Top');
+        selected.delete('Onderstuk');
+      } else if (slot === 'Top' || slot === 'Onderstuk') {
+        selected.delete('Jurk');
+      }
       selected.set(slot, garmentId);
     },
     getCurrentGarmentIds(): string[] {
-      return [selected.get('Top'), selected.get('Onderstuk'), selected.get('Shoes')].filter(
+      return [selected.get('Top'), selected.get('Onderstuk'), selected.get('Jurk'), selected.get('Shoes')].filter(
         (id): id is string => id !== undefined,
       );
     },
     save(name: string): SavedOutfit {
       const garmentIds = this.getCurrentGarmentIds();
-      if (garmentIds.length !== 3) throw new Error('Kies een top, onderstuk en schoenen voordat je bewaart.');
+      const hasDress = selected.has('Jurk');
+      const hasSeparates = selected.has('Top') && selected.has('Onderstuk');
+      if (!selected.has('Shoes') || (!hasDress && !hasSeparates)) {
+        throw new Error('Kies een jurk of een top, onderstuk en schoenen voordat je bewaart.');
+      }
       return outfits.saveOutfit(name, garmentIds);
     },
   };

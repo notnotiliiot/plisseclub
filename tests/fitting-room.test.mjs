@@ -13,7 +13,9 @@ function scenario() {
   const pinkTop = wardrobe.addGarment({ name: 'Roze top', color: 'roze', category: 'Top' });
   const creamTop = wardrobe.addGarment({ name: 'Crème top', color: 'crème', category: 'Top' });
   const stripedTop = wardrobe.addGarment({ name: 'Gestreepte top', category: 'Top' });
-  return { wardrobe, outfits, fittingRoom, jeans, sneakers, pinkTop, creamTop, stripedTop };
+  const firstDress = wardrobe.addGarment({ name: 'Eerste jurk', category: 'Jurk' });
+  const secondDress = wardrobe.addGarment({ name: 'Tweede jurk', category: 'Jurk' });
+  return { wardrobe, outfits, fittingRoom, jeans, sneakers, pinkTop, creamTop, stripedTop, firstDress, secondDress };
 }
 
 test('changes only the selected top while jeans and shoes stay selected', () => {
@@ -54,4 +56,21 @@ test('trying again after saving does not change the saved outfit', () => {
   fittingRoom.choose('Top', pinkTop.id);
 
   assert.deepEqual(outfits.getOutfit('Vrijdag').garmentIds, [stripedTop.id, jeans.id, sneakers.id]);
+});
+
+test('replaces top and jeans with a dress while keeping shoes, then saves the second dress', () => {
+  const { fittingRoom, outfits, jeans, sneakers, pinkTop, firstDress, secondDress } = scenario();
+  fittingRoom.choose('Top', pinkTop.id);
+  fittingRoom.choose('Onderstuk', jeans.id);
+  fittingRoom.choose('Shoes', sneakers.id);
+
+  fittingRoom.choose('Jurk', firstDress.id);
+  assert.deepEqual(fittingRoom.getCurrentGarmentIds(), [firstDress.id, sneakers.id]);
+
+  fittingRoom.choose('Jurk', secondDress.id);
+  assert.deepEqual(fittingRoom.getCurrentGarmentIds(), [secondDress.id, sneakers.id]);
+
+  const saved = fittingRoom.save('Zondag');
+  assert.deepEqual(saved.garmentIds, [secondDress.id, sneakers.id]);
+  assert.deepEqual(outfits.getOutfit('Zondag').garmentIds, [secondDress.id, sneakers.id]);
 });
