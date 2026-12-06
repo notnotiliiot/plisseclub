@@ -14,6 +14,11 @@ export type WardrobeFilters = {
   color?: string;
 };
 
+export type GarmentUpdate = {
+  name?: string;
+  color?: string;
+};
+
 export function createWardrobe() {
   const garments: Garment[] = [];
   let nextId = 1;
@@ -23,6 +28,12 @@ export function createWardrobe() {
       const garment = { ...input, id: `garment-${nextId++}` };
       garments.push(garment);
       return garment;
+    },
+    updateGarment(id: string, changes: GarmentUpdate): Garment {
+      const garment = garments.find((candidate) => candidate.id === id);
+      if (!garment) throw new Error(`Garment not found: ${id}`);
+      Object.assign(garment, changes);
+      return { ...garment };
     },
     getGarments(filters: WardrobeFilters = {}): readonly Garment[] {
       return garments.filter((garment) => (
