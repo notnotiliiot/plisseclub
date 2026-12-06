@@ -7,6 +7,7 @@ type OutfitCollection = { saveOutfit(name: string, garmentIds: readonly string[]
 
 export function createFittingRoom(wardrobe: WardrobeSource, outfits: OutfitCollection) {
   const selected = new Map<FittingRoomSlot, string>();
+  const remembered = new Map<'Top' | 'Onderstuk', string>();
 
   return {
     choose(slot: FittingRoomSlot, garmentId: string): void {
@@ -16,10 +17,17 @@ export function createFittingRoom(wardrobe: WardrobeSource, outfits: OutfitColle
         throw new Error(`Garment ${garmentId} does not belong to slot ${slot}`);
       }
       if (slot === 'Jurk') {
+        for (const layer of ['Top', 'Onderstuk'] as const) {
+          const garmentId = selected.get(layer);
+          if (garmentId) remembered.set(layer, garmentId);
+        }
         selected.delete('Top');
         selected.delete('Onderstuk');
       } else if (slot === 'Top' || slot === 'Onderstuk') {
         selected.delete('Jurk');
+        const otherLayer = slot === 'Top' ? 'Onderstuk' : 'Top';
+        const rememberedId = remembered.get(otherLayer);
+        if (!selected.has(otherLayer) && rememberedId) selected.set(otherLayer, rememberedId);
       }
       selected.set(slot, garmentId);
     },

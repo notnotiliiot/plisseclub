@@ -74,3 +74,29 @@ test('replaces top and jeans with a dress while keeping shoes, then saves the se
   assert.deepEqual(saved.garmentIds, [secondDress.id, sneakers.id]);
   assert.deepEqual(outfits.getOutfit('Zondag').garmentIds, [secondDress.id, sneakers.id]);
 });
+
+test('remembers jeans while trying a dress and restores them when choosing the cream top', () => {
+  const { fittingRoom, outfits, jeans, sneakers, pinkTop, creamTop, firstDress } = scenario();
+  fittingRoom.choose('Top', pinkTop.id);
+  fittingRoom.choose('Onderstuk', jeans.id);
+  fittingRoom.choose('Shoes', sneakers.id);
+  fittingRoom.choose('Jurk', firstDress.id);
+  const saved = fittingRoom.save('Zondag');
+
+  fittingRoom.choose('Top', creamTop.id);
+
+  assert.deepEqual(fittingRoom.getCurrentGarmentIds(), [creamTop.id, jeans.id, sneakers.id]);
+  assert.deepEqual(outfits.getOutfit('Zondag').garmentIds, [firstDress.id, sneakers.id]);
+  assert.equal(saved.id, outfits.getOutfit('Zondag').id);
+});
+
+test('remembers the top when trying a dress and restores it when choosing jeans', () => {
+  const { fittingRoom, jeans, sneakers, pinkTop, firstDress } = scenario();
+  fittingRoom.choose('Top', pinkTop.id);
+  fittingRoom.choose('Shoes', sneakers.id);
+  fittingRoom.choose('Jurk', firstDress.id);
+
+  fittingRoom.choose('Onderstuk', jeans.id);
+
+  assert.deepEqual(fittingRoom.getCurrentGarmentIds(), [pinkTop.id, jeans.id, sneakers.id]);
+});
