@@ -9,6 +9,11 @@ export type Garment = GarmentInput & {
   id: string;
 };
 
+export type WardrobeFilters = {
+  category?: string;
+  color?: string;
+};
+
 export function createWardrobe() {
   const garments: Garment[] = [];
   let nextId = 1;
@@ -19,8 +24,11 @@ export function createWardrobe() {
       garments.push(garment);
       return garment;
     },
-    getGarments(): readonly Garment[] {
-      return [...garments];
+    getGarments(filters: WardrobeFilters = {}): readonly Garment[] {
+      return garments.filter((garment) => (
+        (filters.category === undefined || garment.category === filters.category)
+        && (filters.color === undefined || garment.color === filters.color)
+      ));
     },
   };
 }
